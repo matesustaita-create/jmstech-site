@@ -16,6 +16,7 @@ const Contact: React.FC<ContactProps> = ({ isModalOpen, onClose, selectedService
     message: ''
   });
   const [isModalVisible, setIsModalVisible] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   useEffect(() => {
     if (isModalOpen && selectedService) {
@@ -33,54 +34,85 @@ const Contact: React.FC<ContactProps> = ({ isModalOpen, onClose, selectedService
     return () => clearTimeout(timeout);
   }, [isModalOpen]);
 
-  const encode = (data: Record<string, string>) =>
-    Object.keys(data)
-      .map((key) => encodeURIComponent(key) + '=' + encodeURIComponent(data[key]))
-      .join('&');
+  const webhookUrl = import.meta.env.VITE_N8N_WEBHOOK_URL as string | undefined;
 
   const resetForm = () => {
     setFormData({ name: '', email: '', phone: '', service: '', message: '' });
   };
 
-  const handleMainSubmit = (e: React.FormEvent) => {
+  const handleMainSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
-    fetch('/', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-      body: encode({
-        'form-name': 'contact',
-        ...formData,
-      }),
-    })
-      .then(() => {
-        alert("Thank you! We'll contact you within 2 hours.");
-        resetForm();
-      })
-      .catch(() => {
-        alert('Sorry, there was a problem sending your message. Please try again.');
+    if (isSubmitting) {
+      return;
+    }
+
+    if (!webhookUrl) {
+      alert('Form submission is not configured yet. Please try again later.');
+      return;
+    }
+
+    try {
+      setIsSubmitting(true);
+      const response = await fetch(webhookUrl, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          formName: 'contact',
+          ...formData,
+        }),
       });
+
+      if (!response.ok) {
+        throw new Error(`Request failed with status ${response.status}`);
+      }
+
+      alert("Thank you! We'll contact you within 2 hours.");
+      resetForm();
+    } catch (error) {
+      console.error('Failed to submit contact form', error);
+      alert('Sorry, there was a problem sending your message. Please try again.');
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
-  const handleQuickSubmit = (e: React.FormEvent) => {
+  const handleQuickSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
-    fetch('/', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-      body: encode({
-        'form-name': 'quick-contact',
-        ...formData,
-      }),
-    })
-      .then(() => {
-        alert("Thank you! We'll contact you within 2 hours.");
-        resetForm();
-        onClose();
-      })
-      .catch(() => {
-        alert('Sorry, there was a problem sending your message. Please try again.');
+    if (isSubmitting) {
+      return;
+    }
+
+    if (!webhookUrl) {
+      alert('Form submission is not configured yet. Please try again later.');
+      return;
+    }
+
+    try {
+      setIsSubmitting(true);
+      const response = await fetch(webhookUrl, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          formName: 'quick-contact',
+          ...formData,
+        }),
       });
+
+      if (!response.ok) {
+        throw new Error(`Request failed with status ${response.status}`);
+      }
+
+      alert("Thank you! We'll contact you within 2 hours.");
+      resetForm();
+      onClose();
+    } catch (error) {
+      console.error('Failed to submit quick contact form', error);
+      alert('Sorry, there was a problem sending your message. Please try again.');
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
@@ -172,11 +204,9 @@ const Contact: React.FC<ContactProps> = ({ isModalOpen, onClose, selectedService
               <form
                 name="contact"
                 method="POST"
-                data-netlify="true"
                 onSubmit={handleMainSubmit}
                 className="space-y-4"
               >
-                <input type="hidden" name="form-name" value="contact" />
                 <div className="grid sm:grid-cols-2 gap-4">
                   <input
                     type="text"
@@ -234,10 +264,20 @@ const Contact: React.FC<ContactProps> = ({ isModalOpen, onClose, selectedService
                 <button
                   type="submit"
                   aria-label="Send contact message to JMS Tech"
-                  className="w-full bg-cyan-500 text-white py-3 rounded-lg hover:bg-cyan-600 transition-colors flex items-center justify-center space-x-2 font-medium"
+                  disabled={isSubmitting}
+                  className="w-full bg-cyan-500 text-white py-3 rounded-lg hover:bg-cyan-600 transition-colors flex items-center justify-center space-x-2 font-medium disabled:opacity-60 disabled:cursor-not-allowed"
                 >
-                  <Send size={20} />
-                  <span>Send Message</span>
+                  {isSubmitting ? (
+                    <>
+                      <span className="h-5 w-5 rounded-full border-2 border-white/40 border-t-white animate-spin" />
+                      <span>Sending...</span>
+                    </>
+                  ) : (
+                    <>
+                      <Send size={20} />
+                      <span>Send Message</span>
+                    </>
+                  )}
                 </button>
               </form>
             </div>
@@ -268,11 +308,9 @@ const Contact: React.FC<ContactProps> = ({ isModalOpen, onClose, selectedService
             <form
               name="quick-contact"
               method="POST"
-              data-netlify="true"
               onSubmit={handleQuickSubmit}
               className="space-y-4"
             >
-              <input type="hidden" name="form-name" value="quick-contact" />
               <input
                 type="text"
                 name="name"
@@ -328,10 +366,20 @@ const Contact: React.FC<ContactProps> = ({ isModalOpen, onClose, selectedService
               <button
                 type="submit"
                 aria-label="Send quick contact message to JMS Tech"
-                className="w-full bg-cyan-500 text-white py-3 rounded-lg hover:bg-cyan-600 transition-colors flex items-center justify-center space-x-2 font-medium"
+                disabled={isSubmitting}
+                className="w-full bg-cyan-500 text-white py-3 rounded-lg hover:bg-cyan-600 transition-colors flex items-center justify-center space-x-2 font-medium disabled:opacity-60 disabled:cursor-not-allowed"
               >
-                <Send size={20} />
-                <span>Get Help Now</span>
+                {isSubmitting ? (
+                  <>
+                    <span className="h-5 w-5 rounded-full border-2 border-white/40 border-t-white animate-spin" />
+                    <span>Sending...</span>
+                  </>
+                ) : (
+                  <>
+                    <Send size={20} />
+                    <span>Get Help Now</span>
+                  </>
+                )}
               </button>
             </form>
           </div>
