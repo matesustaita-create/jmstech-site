@@ -42,51 +42,14 @@ const Contact: React.FC = () => {
 
     try {
       setIsSubmitting(true);
-      const payload = new URLSearchParams({
-        formName: 'contact',
-        ...formData,
+      const response = await fetch(webhookUrl, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          formName: 'contact',
+          ...formData,
+        }),
       });
-
-      let response: Response;
-      try {
-        response = await fetch(webhookUrl, {
-          method: 'POST',
-          body: payload,
-        });
-      } catch (networkError) {
-        // Fallback for restrictive browsers/networks: send without reading response.
-        try {
-          await fetch(webhookUrl, {
-            method: 'POST',
-            mode: 'no-cors',
-            body: payload,
-            keepalive: true,
-          });
-
-          setToast({
-            message: "Message submitted. If you don't hear back soon, please call us directly.",
-            type: 'success',
-          });
-          resetForm();
-          return;
-        } catch {
-          if (typeof navigator !== 'undefined' && typeof navigator.sendBeacon === 'function') {
-            const fd = new FormData();
-            fd.append('formName', 'contact');
-            Object.entries(formData).forEach(([key, value]) => fd.append(key, value));
-            const queued = navigator.sendBeacon(webhookUrl, fd);
-            if (queued) {
-              setToast({
-                message: "Message submitted. If you don't hear back soon, please call us directly.",
-                type: 'success',
-              });
-              resetForm();
-              return;
-            }
-          }
-          throw networkError;
-        }
-      }
 
       const rawBody = await response.text();
       let parsedBody: Record<string, unknown> | null = null;
