@@ -49,15 +49,37 @@ const Contact: React.FC = () => {
         }),
       });
 
-      if (!response.ok) {
-        throw new Error(`Request failed with status ${response.status}`);
+      const rawBody = await response.text();
+      let parsedBody: Record<string, unknown> | null = null;
+      if (rawBody) {
+        try {
+          parsedBody = JSON.parse(rawBody) as Record<string, unknown>;
+        } catch {
+          parsedBody = null;
+        }
       }
 
-      setToast({ message: "Thank you! We've received your message. We'll be in touch soon, typically within 24 hours. We appreciate your patience!", type: 'success' });
+      if (!response.ok) {
+        const serverMessage =
+          (parsedBody?.message as string | undefined) ||
+          rawBody ||
+          `Request failed with status ${response.status}`;
+        throw new Error(serverMessage);
+      }
+
+      setToast({
+        message:
+          "Thank you! We've received your message. We'll be in touch soon, typically within 24 hours. We appreciate your patience!",
+        type: 'success',
+      });
       resetForm();
     } catch (error) {
       console.error('Failed to submit contact form', error);
-      setToast({ message: 'Sorry, there was a problem sending your message. Please try again.', type: 'error' });
+      const errorMessage = error instanceof Error ? error.message : 'Unknown error';
+      setToast({
+        message: `Sorry, there was a problem sending your message. ${errorMessage}`,
+        type: 'error',
+      });
     } finally {
       setIsSubmitting(false);
     }
