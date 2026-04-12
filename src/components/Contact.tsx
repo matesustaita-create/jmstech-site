@@ -14,7 +14,9 @@ const Contact: React.FC = () => {
   const [toast, setToast] = useState<{ message: string; type: 'success' | 'error' } | null>(null);
   const [isClosing, setIsClosing] = useState(false);
 
-  const webhookUrl = (import.meta.env.VITE_N8N_WEBHOOK_URL as string | undefined) || 'https://jmstechnsw.app.n8n.cloud/webhook/jms-intake';
+  const defaultWebhookUrl = 'https://jmstechnsw.app.n8n.cloud/webhook/jms-intake';
+  const webhookUrl =
+    (import.meta.env.VITE_N8N_WEBHOOK_URL as string | undefined)?.trim() || defaultWebhookUrl;
 
   useEffect(() => {
     if (!toast) return;
@@ -76,8 +78,18 @@ const Contact: React.FC = () => {
     } catch (error) {
       console.error('Failed to submit contact form', error);
       const errorMessage = error instanceof Error ? error.message : 'Unknown error';
+      const urlHost = (() => {
+        try {
+          return new URL(webhookUrl).host;
+        } catch {
+          return webhookUrl;
+        }
+      })();
+      const networkHint = errorMessage.toLowerCase().includes('failed to fetch')
+        ? ` Unable to reach webhook host: ${urlHost}`
+        : '';
       setToast({
-        message: `Sorry, there was a problem sending your message. ${errorMessage}`,
+        message: `Sorry, there was a problem sending your message. ${errorMessage}${networkHint}`,
         type: 'error',
       });
     } finally {
