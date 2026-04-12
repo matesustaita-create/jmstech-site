@@ -42,13 +42,14 @@ const Contact: React.FC = () => {
 
     try {
       setIsSubmitting(true);
+      const payload = new URLSearchParams({
+        formName: 'contact',
+        ...formData,
+      });
+
       const response = await fetch(webhookUrl, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          formName: 'contact',
-          ...formData,
-        }),
+        body: payload,
       });
 
       const rawBody = await response.text();
