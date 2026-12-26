@@ -1,3 +1,4 @@
+import { useHoliday, whatsapp } from '../holiday';
 import { useState, useEffect } from 'react';
 import { Menu, X, Phone, ArrowRight } from 'lucide-react';
 
@@ -8,6 +9,7 @@ interface HeaderProps {
 }
 
 const Header = ({ activeView, onViewChange, onNavigate }: HeaderProps) => {
+  const holiday = useHoliday();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
 
@@ -83,7 +85,7 @@ const Header = ({ activeView, onViewChange, onNavigate }: HeaderProps) => {
         <div className="flex items-center gap-2">
           <span className="flex items-center gap-1">
             <span className="w-2 h-2 rounded-full bg-[#2CB6C4] animate-pulse"></span>
-            Fast and secure technical support
+            {holiday ? "On leave \u00b7 Back 11 Feb" : "Fast and secure technical support"}
           </span>
           <span className="hidden md:inline">•</span>
           <span className="hidden md:inline">30-day warranty</span>
@@ -214,14 +216,14 @@ const Header = ({ activeView, onViewChange, onNavigate }: HeaderProps) => {
         {/* Contact Button - Right */}
         <div className="flex items-center space-x-4">
           <a 
-            href="tel:+61416665227"
-            aria-label="Call JMS Tech on +61 416 665 227"
+            href={holiday ? whatsapp : 'tel:+61416665227'}
+            aria-label={holiday ? 'Message JMS Tech on WhatsApp' : 'Call JMS Tech on +61 416 665 227'}
             className="hidden md:flex items-center space-x-2 text-gray-200 hover:text-white transition-colors"
           >
             <div className="p-2 rounded-full bg-[#104A5B] text-[#2CB6C4]">
               <Phone size={18} />
             </div>
-            <span className="font-medium">+61 416 665 227</span>
+            <span className="font-medium">{holiday ? 'WhatsApp' : '+61 416 665 227'}</span>
           </a>
           <button 
             onClick={() => {

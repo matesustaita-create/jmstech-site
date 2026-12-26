@@ -1,7 +1,9 @@
+import { useHoliday, whatsapp } from '../holiday';
 import React, { useState, useEffect } from 'react';
 import { Phone, Mail, MapPin, Clock, Send, CheckCircle, AlertCircle, X } from 'lucide-react';
 
 const Contact: React.FC = () => {
+  const holiday = useHoliday();
   const [formData, setFormData] = useState({
     name: '',
     email: '',
@@ -71,7 +73,7 @@ const Contact: React.FC = () => {
 
       setToast({
         message:
-          "Thank you! We've received your message. We'll be in touch soon, typically within 24 hours. We appreciate your patience!",
+          holiday ? 'Thanks for your enquiry! I’m checking messages periodically while on leave. Bookings are confirmed separately.' : "Thank you! We've received your message. We'll be in touch soon, typically within 24 hours. We appreciate your patience!",
         type: 'success',
       });
       resetForm();
@@ -102,14 +104,14 @@ const Contact: React.FC = () => {
   };
 
   const contactInfo = [
-    { icon: Phone, label: 'Call Us', value: '(+61) 416 665 227 ', href: 'tel:+61 416 665 227' },
+    holiday ? { icon: Phone, label: 'WhatsApp', value: '0416 665 227', href: whatsapp } : { icon: Phone, label: 'Call Us', value: '(+61) 416 665 227 ', href: 'tel:+61 416 665 227' },
     { icon: Mail, label: 'Email', value: 'mateo@jmstech.com.au', href: 'mailto:mateo@jmstech.com.au' },
-    { icon: MapPin, label: 'Location', value: '70 Hanbury Street, Mayfield, NSW Australia', href: 'https://maps.app.goo.gl/quFyQaGowoSwsudz8' },
-    { icon: Clock, label: 'Hours', value: 'Mon-Fri 8AM-6PM, Sat 9AM-4PM', href: '' }
+    holiday ? { icon: MapPin, label: 'Workshop', value: 'No drop-offs until 11 February', href: '' } : { icon: MapPin, label: 'Location', value: '70 Hanbury Street, Mayfield, NSW Australia', href: 'https://maps.app.goo.gl/quFyQaGowoSwsudz8' },
+    holiday ? { icon: Clock, label: 'Availability', value: 'Remote support by arrangement', href: '' } : { icon: Clock, label: 'Hours', value: 'Mon-Fri 8AM-6PM, Sat 9AM-4PM', href: '' }
   ];
 
   return (
-      <section id="contact" className="pt-0 pb-8 bg-gradient-to-b from-[#0d3745] via-[#0e3e4c] to-[#0c2f3a] text-white">
+      <section id="contact" style={holiday ? { scrollMarginTop: 110 } : undefined} className="pt-0 pb-8 bg-gradient-to-b from-[#0d3745] via-[#0e3e4c] to-[#0c2f3a] text-white">
         {/* Toast Notification */}
         {toast && (
           <style>{`
@@ -172,7 +174,7 @@ const Contact: React.FC = () => {
           <div className="text-center space-y-4 mb-16">
             <h2 className="text-4xl font-bold text-white">Get in Touch</h2>
             <p className="text-xl text-gray-200 max-w-3xl mx-auto">
-              Need immediate tech support? Contact us now for fast, professional service.
+              {holiday ? "On leave until 10 February. Replies may take longer than usual." : "Need immediate tech support? Contact us now for fast, professional service."}
             </p>
           </div>
 
@@ -222,23 +224,24 @@ const Contact: React.FC = () => {
               </div>
 
               <div className="bg-cyan-600 p-6 rounded-xl">
-                <h3 className="text-xl font-bold mb-3">Emergency Support</h3>
+                <h3 className="text-xl font-bold mb-3">{holiday ? "Remote support" : "Emergency Support"}</h3>
                 <p className="text-cyan-100 mb-6">
-                  Computer crashed? Data lost? Need immediate help? 
+                  {holiday ? "Tell me about your device and the issue. I\u2019ll let you know if I can help remotely." : "Computer crashed? Data lost? Need immediate help?"}
                 </p>
                 <a
-                  href="tel:+61416665227"
-                  aria-label="Call JMS Tech emergency support on +61 416 665 227"
+                  href={holiday ? whatsapp : 'tel:+61416665227'}
+                  aria-label={holiday ? 'Message JMS Tech on WhatsApp' : 'Call JMS Tech emergency support on +61 416 665 227'}
                   className="bg-white text-cyan-600 px-6 py-3 rounded-lg font-semibold hover:bg-gray-100 transition-colors inline-flex items-center space-x-2"
                 >
                   <Phone size={20} />
-                  <span>Emergency: (+61) 416-665-227</span>
+                  <span>{holiday ? "Message on WhatsApp" : "Emergency: (+61) 416-665-227"}</span>
                 </a>
               </div>
             </div>
 
             <div className="bg-white text-gray-900 rounded-xl p-8">
               <h3 className="text-2xl font-bold mb-6">Get in Contact</h3>
+              {holiday && <p className="mb-5 text-sm text-slate-700">For a February appointment, include your preferred dates from 11 February. Please wait for confirmation before bringing in your device.</p>}
               <form
                 name="contact"
                 method="POST"

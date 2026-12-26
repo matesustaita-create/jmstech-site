@@ -1,3 +1,4 @@
+import { useHoliday } from '../holiday';
 import React from 'react';
 import {
   Award,
@@ -13,6 +14,7 @@ import {
 } from 'lucide-react';
 
 const About: React.FC = () => {
+  const holiday = useHoliday();
   const stats = [
     { icon: Users, value: '1,000+', label: 'Jobs Completed' },
     { icon: Clock, value: '10+', label: 'Years of Experience' },
@@ -191,9 +193,9 @@ const About: React.FC = () => {
                   <Zap className="text-cyan-600" size={20} />
                 </div>
                 <div>
-                  <p className="font-semibold text-white">Same-day service</p>
+                  <p className="font-semibold text-white">{holiday ? "February bookings" : "Same-day service"}</p>
                   <p className="text-sm text-gray-300">
-                    When available, especially if you book early.
+                    {holiday ? "Request a visit from 11 February." : "When available, especially if you book early."}
                   </p>
                 </div>
               </div>
@@ -203,16 +205,16 @@ const About: React.FC = () => {
             {/* CTA block */}
             <div className="pt-1">
             <p className="text-center text-xl font-semibold mb-2 text-white">
-              Need expert help today?
+              {holiday ? "Need expert help?" : "Need expert help today?"}
             </p>
             <p className="text-center text-sm mb-4 text-gray-300">
-              Book your tech visit in just a few clicks.
+              {holiday ? "Send an enquiry for February." : "Book your tech visit in just a few clicks."}
             </p>
 
             <div className="text-center">
               <a
                 href="#contact"
-                aria-label="Book a home visit with JMS Tech from the About section"
+                aria-label={holiday ? 'Send an enquiry' : 'Book a home visit with JMS Tech from the About section'}
                 onClick={(e) => {
                   e.preventDefault();
                   const contactSection = document.getElementById('contact');
@@ -222,7 +224,7 @@ const About: React.FC = () => {
                 }}
                 className="inline-flex items-center justify-center px-8 py-3.5 rounded-full text-sm sm:text-base font-semibold bg-gradient-to-r from-[#2CB6C4] to-[#1a8a96] text-white hover:text-white shadow-lg hover:shadow-[#2CB6C4]/40 hover:from-[#2CB6C4] hover:to-[#2CB6C4]/90 transition-all duration-300 hover:scale-105"
               >
-                Book a Home Visit
+                {holiday ? "Send an enquiry" : "Book a Home Visit"}
               </a>
             </div>
           </div>
