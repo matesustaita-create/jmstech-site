@@ -1,3 +1,4 @@
+import { useHoliday, whatsapp } from '../holiday';
 import { useState } from 'react';
 import { CheckCircle, X, Zap, Wifi, Shield, Mail, Printer, Laptop, HardDrive, Home } from 'lucide-react';
 
@@ -6,6 +7,7 @@ interface HeroProps {
 }
 
 const Hero = ({ onContactClick }: HeroProps) => {
+  const holiday = useHoliday();
   const handleContactClick = () => {
     if (onContactClick) {
       onContactClick();
@@ -38,27 +40,27 @@ const Hero = ({ onContactClick }: HeroProps) => {
         </h1>
         
         <p className="text-base sm:text-lg md:text-xl text-gray-200 mb-6 sm:mb-8 md:mb-10 max-w-3xl mx-auto px-2 sm:px-0">
-          From slow computers and Wi-Fi issues to email problems and printer setup - JMS Tech provides expert home computer repairs and IT support in Newcastle. Fast, friendly, and local. Same-day appointments available!
+          From slow computers and Wi-Fi issues to email problems and printer setup - JMS Tech provides expert home computer repairs and IT support in Newcastle. Fast, friendly, and local. {holiday ? "Remote support by arrangement." : "Same-day appointments available!"}
         </p>
         
         <div className="flex flex-col sm:flex-row gap-4 justify-center">
           <button 
             onClick={handleContactClick}
-            aria-label="Book a home visit with JMS Tech"
+            aria-label={holiday ? 'Send an enquiry' : 'Book a home visit with JMS Tech'}
             className="group flex items-center justify-center gap-2 px-6 py-3.5 text-sm font-semibold text-white transition-all duration-300 bg-gradient-to-r from-[#2CB6C4] to-[#1a8a96] hover:from-[#2CB6C4] hover:to-[#2CB6C4]/90 rounded-lg shadow-lg hover:shadow-[#2CB6C4]/30 hover:scale-105"
           >
-            Book home visit
+            {holiday ? "Send an enquiry" : "Book home visit"}
           </button>
           
           <a 
-            href="tel:+61416665227"
-            aria-label="Call JMS Tech now on +61 416 665 227"
+            href={holiday ? whatsapp : 'tel:+61416665227'}
+            aria-label={holiday ? 'Message JMS Tech on WhatsApp' : 'Call JMS Tech now on +61 416 665 227'}
             className="flex items-center justify-center gap-2 px-6 py-3.5 text-sm font-semibold text-white border border-white/20 bg-white/5 hover:bg-white/10 rounded-lg transition-all duration-300 hover:scale-105"
           >
             <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="w-4 h-4">
               <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path>
             </svg>
-            Call now
+            {holiday ? "WhatsApp" : "Call now"}
           </a>
         </div>
         
@@ -66,7 +68,7 @@ const Hero = ({ onContactClick }: HeroProps) => {
         <div className="mt-14 flex flex-wrap justify-center items-center gap-3 sm:gap-4 text-sm text-gray-300">
           <div className="flex items-center gap-2">
             <CheckCircle className="w-4 h-4 text-[#2CB6C4] flex-shrink-0" />
-            <span>Same-day appointments where possible</span>
+            <span>{holiday ? "February booking requests welcome" : "Same-day appointments where possible"}</span>
           </div>
           <div className="hidden sm:block w-px h-4 bg-gray-500/50"></div>
           <div className="flex items-center gap-2">
@@ -91,7 +93,7 @@ const Hero = ({ onContactClick }: HeroProps) => {
         <div className="mt-16">
           <div className="text-center mb-8">
             <h2 className="text-4xl md:text-5xl lg:text-4xl font-bold text-white mb-6">
-              Fix it <span className="text-[#2CB6C4]">today</span>
+               {holiday ? 'How I can help' : <>Fix it <span className="text-[#2CB6C4]">today</span></>}
             </h2>
           </div>
           
@@ -131,11 +133,11 @@ const Hero = ({ onContactClick }: HeroProps) => {
             </div>
           </div>
           
-          {/* Book a technician CTA */}
+          {/* {holiday ? "Request a February booking" : "Book a technician"} CTA */}
           <div className="mt-8 text-center">
             <button 
               onClick={handleContactClick}
-              aria-label="Book a technician from JMS Tech"
+              aria-label={holiday ? 'Send an enquiry' : 'Book a technician from JMS Tech'}
               className="px-6 py-3 text-base font-medium text-[#2CB6C4] hover:text-white transition-all duration-300 border border-[#2CB6C4] hover:bg-[#2CB6C4]/10 rounded-lg hover:shadow-sm"
             >
               Book a technician
@@ -168,7 +170,7 @@ const Hero = ({ onContactClick }: HeroProps) => {
             
             <div className="prose prose-sm text-gray-700">
               <h3>Service Terms</h3>
-              <p><strong>Same-day Appointments:</strong> Subject to technician availability. While we strive to accommodate same-day service, we cannot guarantee availability during peak times.</p>
+              {!holiday && <p><strong>Same-day Appointments:</strong> Subject to technician availability. While we strive to accommodate same-day service, we cannot guarantee availability during peak times.</p>}
               
               <h3>Warranty Information</h3>
               <p><strong>30-day Workmanship Warranty:</strong> • Australian Consumer Law (ACL) guarantees apply and cannot be excluded. For major failures you may cancel and seek refund/compensation as per ACL.

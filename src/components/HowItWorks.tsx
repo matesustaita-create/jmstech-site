@@ -1,3 +1,4 @@
+import { useHoliday } from '../holiday';
 import React from 'react';
 import { Calendar, Search, Wrench, ShieldCheck, X } from 'lucide-react';
 
@@ -6,6 +7,7 @@ interface HowItWorksProps {
 }
 
 const HowItWorks: React.FC<HowItWorksProps> = ({ onQuickContactClick }) => {
+  const holiday = useHoliday();
   const [showTerms, setShowTerms] = React.useState(false);
 
   return (
@@ -40,8 +42,8 @@ const HowItWorks: React.FC<HowItWorksProps> = ({ onQuickContactClick }) => {
             <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-[#2CB6C4] to-[#1a8a96] flex items-center justify-center mb-4 shadow-lg shadow-[#2CB6C4]/30 group-hover:scale-110 transition-transform duration-300">
               <Calendar className="text-white w-7 h-7" />
             </div>
-            <h3 className="text-xl font-bold text-white mb-3 group-hover:text-[#2CB6C4] transition-colors duration-300">1) Book online or call</h3>
-            <p className="text-gray-200 leading-relaxed text-sm">Tell us what's going on and choose a time that suits you.</p>
+            <h3 className="text-xl font-bold text-white mb-3 group-hover:text-[#2CB6C4] transition-colors duration-300">{holiday ? "1) Send an enquiry" : "1) Book online or call"}</h3>
+            <p className="text-gray-200 leading-relaxed text-sm">{holiday ? "Describe the issue and I\u2019ll confirm availability." : "Tell us what's going on and choose a time that suits you."}</p>
           </div>
 
           {/* Card 2 */}

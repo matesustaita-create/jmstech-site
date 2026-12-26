@@ -1,3 +1,4 @@
+import { useHoliday, whatsapp } from '../holiday';
 import React, { useState } from 'react';
 import { Phone, Mail, MapPin, Clock, Facebook, Instagram, X } from 'lucide-react';
 
@@ -40,6 +41,7 @@ const serviceDetails: Record<string, { title: string; description: string }> = {
 };
 
 const Footer: React.FC<FooterProps> = ({ onServiceClick, onQuickLinkClick }) => {
+  const holiday = useHoliday();
   const [activeService, setActiveService] = useState<string | null>(null);
 
   const handleServiceClick = (value: string) => {
@@ -128,8 +130,8 @@ const Footer: React.FC<FooterProps> = ({ onServiceClick, onQuickLinkClick }) => 
               <div className="flex items-start space-x-3">
                 <Phone className="text-cyan-400 mt-0.5" size={18} />
                 <div className="leading-snug">
-                  <div className="text-gray-400">Main Office</div>
-                  <a href="tel:+61-416-665-227" className="text-white hover:text-cyan-400">
+                  <div className="text-gray-400">{holiday ? "WhatsApp" : "Main Office"}</div>
+                  <a href={holiday ? whatsapp : 'tel:+61-416-665-227'} className="text-white hover:text-cyan-400">
                     (+61) 416 665 227
                   </a>
                 </div>
@@ -165,11 +167,11 @@ const Footer: React.FC<FooterProps> = ({ onServiceClick, onQuickLinkClick }) => 
                 <div className="leading-snug">
                   <div className="text-gray-400">Business Hours</div>
                   <div className="text-white text-[11px] sm:text-sm">
-                    Mon–Fri: 8AM–6PM
+                    {holiday ? 'On leave until 10 February. Visits resume 11 February 2027.' : <>Mon–Fri: 8AM–6PM
                     <br />
                     Saturday: 9AM–4PM
                     <br />
-                    Sunday: Emergency Only
+                    Sunday: Emergency Only</>}
                   </div>
                 </div>
               </div>

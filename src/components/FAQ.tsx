@@ -1,7 +1,9 @@
+import { useHoliday } from '../holiday';
 import { useState } from 'react';
 import { X } from 'lucide-react';
 
 const FAQ = () => {
+  const holiday = useHoliday();
   const [activeIndex, setActiveIndex] = useState<number | null>(null);
   const [showTerms, setShowTerms] = useState(false);
 
@@ -13,7 +15,7 @@ const FAQ = () => {
     },
     {
       question: 'Can you come today?',
-      answer: (
+      answer: holiday ? 'Visits resume on 11 February 2027. Please use the contact form to request a booking or ask about remote support.' : (
         <>
           Often yes. We offer same-day tech support across Newcastle and nearby suburbs whenever possible.{' '}
           <a
@@ -61,7 +63,7 @@ const FAQ = () => {
     },
     {
       question: 'Which areas do you cover?',
-      answer: "We serve Newcastle and surrounding suburbs, including Mayfield, Wallsend, Warners Bay, etc. If you're not sure we cover your area, give us a quick call.",
+      answer: "We serve Newcastle and surrounding suburbs, including Mayfield, Wallsend, Warners Bay, etc. If you're not sure we cover your area, send us an enquiry.",
     },
     {
       question: 'How do you handle my data and passwords?',
@@ -81,7 +83,7 @@ const FAQ = () => {
     {
       question: 'Do you offer remote support?',
       answer:
-        'Yes. For many issues – like email problems, software glitches, or slow computers – we can provide remote IT support quickly and securely all around Australia.',
+        'Yes. For many issues – like email problems, software glitches, or slow computers – we can provide remote IT support by arrangement and securely all around Australia.',
     },
   ];
 
